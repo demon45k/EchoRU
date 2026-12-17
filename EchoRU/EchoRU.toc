@@ -5,6 +5,7 @@
 ## Version: 1.0.0
 ## Category: Audio & Video
 ## X-Website: https://github.com/demon45k/EchoRU
+## X-Curse-Project-ID: 1882726
 ## X-License: MIT
 ## IconTexture: Interface\Common\VoiceChat-Speaker
 ## SavedVariables: EchoRUDB

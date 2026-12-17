@@ -1,0 +1,170 @@
+name: Release EchoRU (GitHub + CurseForge)
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to package and publish (e.g. v1.0.1)"
+        required: true
+        type: string
+      release_type:
+        description: "CurseForge release type"
+        required: false
+        default: "release"
+        type: choice
+        options:
+          - release
+          - beta
+          - alpha
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      CF_PROJECT_ID: "1882726"
+      WOW_VERSION_NAME: "1.60.1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve version & changelog
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+            REL_TYPE="${{ inputs.release_type }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+            if [[ "$TAG" == *alpha* ]]; then
+              REL_TYPE="alpha"
+            elif [[ "$TAG" == *beta* ]]; then
+              REL_TYPE="beta"
+            else
+              REL_TYPE="release"
+            fi
+          fi
+          VERSION="${TAG#v}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "release_type=${REL_TYPE}" >> "$GITHUB_OUTPUT"
+
+          PREV_TAG=$(git describe --tags --abbrev=0 "${TAG}^" 2>/dev/null || true)
+          {
+            echo "### EchoRU ${TAG}"
+            echo ""
+            if [ -n "$PREV_TAG" ]; then
+              git log "${PREV_TAG}..HEAD" --pretty=format:"- %s" --no-merges
+            else
+              git log -n 10 --pretty=format:"- %s" --no-merges
+            fi
+            echo ""
+            echo ""
+            echo 'Modular audio packs (`EchoRU_Quests`, `EchoRU_World`, `EchoRU_Books`, `EchoRU_Voices`) are available on [GitHub Releases](https://github.com/'"${{ github.repository }}"'/releases).'
+          } > changelog.md
+          cat changelog.md
+
+      - name: Build EchoRU core ZIP
+        shell: bash
+        run: |
+          VERSION="${{ steps.meta.outputs.version }}"
+          # Stamp version into EchoRU.toc inside staging copy
+          rm -rf build
+          mkdir -p build
+          cp -r EchoRU build/EchoRU
+          sed -i "s/^## Version:.*/## Version: ${VERSION}/" build/EchoRU/EchoRU.toc
+          (cd build && zip -r9 "../EchoRU-${VERSION}.zip" EchoRU)
+          ls -lh "EchoRU-${VERSION}.zip"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: bash
+        run: |
+          TAG="${{ steps.meta.outputs.tag }}"
+          VERSION="${{ steps.meta.outputs.version }}"
+          ZIP_FILE="EchoRU-${VERSION}.zip"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$ZIP_FILE" --clobber
+          else
+            gh release create "$TAG" "$ZIP_FILE" \
+              --title "EchoRU ${TAG}" \
+              --notes-file changelog.md
+          fi
+
+      - name: Upload to CurseForge
+        env:
+          CF_API_KEY: ${{ secrets.CF_API_KEY }}
+        shell: bash
+        run: |
+          if [ -z "$CF_API_KEY" ]; then
+            echo "::warning::CF_API_KEY secret is not configured — skipping CurseForge upload. Add it in GitHub Repo Settings -> Secrets and variables -> Actions."
+            exit 0
+          fi
+
+          export VERSION="${{ steps.meta.outputs.version }}"
+          export REL_TYPE="${{ steps.meta.outputs.release_type }}"
+          export ZIP_FILE="EchoRU-${VERSION}.zip"
+
+          python3 - <<'PY'
+          import json, os, subprocess, sys, urllib.request
+
+          token = os.environ["CF_API_KEY"]
+          project_id = os.environ["CF_PROJECT_ID"]
+          want_ver = os.environ["WOW_VERSION_NAME"]
+          version = os.environ["VERSION"]
+          rel_type = os.environ["REL_TYPE"]
+          zip_file = os.environ["ZIP_FILE"]
+
+          # 1. Resolve CurseForge gameVersion ID for WoW Forever 1.60.1
+          req = urllib.request.Request(
+              "https://wow.curseforge.com/api/game/versions",
+              headers={"X-Api-Token": token, "Accept": "application/json"},
+          )
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              versions = json.loads(resp.read().decode("utf-8"))
+
+          ver_ids = [v["id"] for v in versions if v.get("name") == want_ver]
+          if not ver_ids:
+              # Fallback to newest 1.60.* if patch increments
+              ver_ids = [v["id"] for v in versions if str(v.get("name", "")).startswith("1.60.")]
+          if not ver_ids:
+              print(f"ERROR: Could not find CurseForge game version '{want_ver}'", file=sys.stderr)
+              sys.exit(1)
+
+          print(f"Resolved CurseForge gameVersions for {want_ver}: {ver_ids}")
+
+          with open("changelog.md", "r", encoding="utf-8") as f:
+              changelog = f.read()
+
+          metadata = {
+              "changelog": changelog,
+              "changelogType": "markdown",
+              "displayName": f"EchoRU v{version}",
+              "gameVersions": ver_ids,
+              "releaseType": rel_type,
+          }
+          with open("cf_metadata.json", "w", encoding="utf-8") as f:
+              json.dump(metadata, f)
+
+          cmd = [
+              "curl", "-sS", "-w", "\nHTTP_STATUS:%{http_code}\n",
+              "-X", "POST",
+              f"https://wow.curseforge.com/api/projects/{project_id}/upload-file",
+              "-H", f"X-Api-Token: {token}",
+              "-F", f"file=@{zip_file}",
+              "-F", "metadata=<cf_metadata.json;type=application/json",
+          ]
+          out = subprocess.check_output(cmd, text=True)
+          print(out)
+          if "HTTP_STATUS:200" not in out:
+              sys.exit(1)
+          PY
