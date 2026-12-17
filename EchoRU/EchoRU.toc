@@ -1,0 +1,26 @@
+## Interface: 16001
+## Title: EchoRU
+## Notes: Pure Russian voiceover engine for English WoW (zero subtitles, zero delay, Quest Tracker speaker buttons). Install EchoRU_* audio packs alongside.
+## Author: Tauren_Crazy
+## Version: 1.0.0
+## Category: Audio & Video
+## X-Website: https://github.com/demon45k/EchoRU
+## X-License: MIT
+## IconTexture: Interface\Common\VoiceChat-Speaker
+## SavedVariables: EchoRUDB
+## OptionalDeps: EchoRU_Quests, EchoRU_World, EchoRU_Books, EchoRU_Voices
+
+Data\GreetData.lua
+Data\BooksEN.lua
+Data\AreaNames.lua
+Data\WorldEN.lua
+Data\MuteIDs.lua
+Data\NpcRaceData.lua
+WorldQueue.lua
+Core.lua
+QuestTracker.lua
+Player.lua
+Books.lua
+Lore.lua
+Dungeon.lua
+World.lua

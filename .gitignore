@@ -1,0 +1,11 @@
+# Audio binaries are distributed via GitHub Releases ZIPs, not Git history
+*.ogg
+*.mp3
+*.wav
+Sounds/
+
+# Release archives & local scratch
+Releases/
+*.zip
+.DS_Store
+Thumbs.db

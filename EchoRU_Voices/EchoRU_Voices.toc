@@ -1,0 +1,10 @@
+## Interface: 16001
+## Title: EchoRU - Character & Boss Voices Pack
+## Notes: Official Russian studio voice pack for player combat errors, emotes, NPC greetings/farewells (all 24 race/gender combos incl. Skyborne), and 94 Classic boss lines for EchoRU.
+## Author: Tauren_Crazy
+## Version: 1.0.0
+## Category: Audio & Video
+## Dependencies: EchoRU
+
+PlayerVoicesData.lua
+BossDubData.lua

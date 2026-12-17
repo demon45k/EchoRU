@@ -1,0 +1,11 @@
+<Bindings>
+    <Binding name="ECHORU_STOP" header="ECHORU" category="ADDONS">
+        EchoRU_Stop()
+    </Binding>
+    <Binding name="ECHORU_REPLAY" category="ADDONS">
+        EchoRU_Replay()
+    </Binding>
+    <Binding name="ECHORU_TOGGLE" category="ADDONS">
+        EchoRU_Toggle()
+    </Binding>
+</Bindings>

@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: EchoRU - World Pack
+## Notes: Russian world NPC, mob, and city guard voiceover audio pack for EchoRU (5,358 audio files).
+## Author: Tauren_Crazy
+## Version: 1.0.0
+## Category: Audio & Video
+## Dependencies: EchoRU
+
+WorldIndex.lua

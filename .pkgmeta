@@ -1,0 +1,15 @@
+package-as: EchoRU
+
+move-folders:
+  EchoRU/EchoRU: EchoRU
+
+ignore:
+  - EchoRU_Quests
+  - EchoRU_World
+  - EchoRU_Books
+  - EchoRU_Voices
+  - assets
+  - .github
+  - README.md
+  - LICENSE
+  - CREDITS.txt

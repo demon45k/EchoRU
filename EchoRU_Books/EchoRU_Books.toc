@@ -1,0 +1,11 @@
+## Interface: 16001
+## Title: EchoRU - Books & Dungeons Pack
+## Notes: Russian voiceover audio pack for books, plaques, dungeon narrator, and optional zone lore for EchoRU (3,474 audio files).
+## Author: Tauren_Crazy
+## Version: 1.0.0
+## Category: Audio & Video
+## Dependencies: EchoRU
+
+BooksIndex.lua
+LoreIndex.lua
+DungeonIndex.lua

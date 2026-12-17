@@ -1,0 +1,19 @@
+EchoRU — Attribution & Third-Party Notices
+==========================================
+
+1. Blizzard Entertainment
+   World of Warcraft, its game client data (DB2 tables), quests, texts,
+   characters, and official Russian (ruRU) voice recordings are the property
+   of Blizzard Entertainment, Inc. This is a non-commercial fan project.
+
+2. CatQuest (MIT License, Copyright (c) 2026 daniilcathey)
+   Quest, world NPC, book, lore, and dungeon voiceover audio packs and
+   text-hash / English-to-Russian index mappings originate from the
+   non-commercial CatQuest community project (MIT-licensed code; community
+   F5-TTS / neural voice packs).
+   MIT License text is preserved in LICENSE.
+
+3. Community Listfile & Wago Tools
+   SoundFileDataID mappings and WoW 1.60.1 DB2 references (NPCSounds,
+   VocalUISounds, EmotesTextSound, SoundKitEntry) were indexed via
+   wowdev/wow-listfile and wago.tools.

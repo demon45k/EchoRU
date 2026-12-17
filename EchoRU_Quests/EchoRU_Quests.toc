@@ -1,0 +1,9 @@
+## Interface: 16001
+## Title: EchoRU - Quests Pack
+## Notes: Russian quest voiceover audio pack for EchoRU (5,929 quests, 14,412 audio files).
+## Author: Tauren_Crazy
+## Version: 1.0.0
+## Category: Audio & Video
+## Dependencies: EchoRU
+
+QuestsIndex.lua
